@@ -3,7 +3,7 @@
 This document details the system architecture, MongoDB Atlas + Prisma schema, concurrency-safe lead distribution algorithm, webhook security & idempotency model, notification error recovery, real-time SSE event bus, deployment topology, and API specifications for **Prowider**.
 
 > [!NOTE]
-> **Database & Driver Setup Notice:** Sections covering database collections, unique indexes, and persistence endpoints assume a MongoDB Atlas replica-set cluster (M0 or higher) configured via `DATABASE_URL` and finalized Prisma client generation (`npm run db:generate` / `npm run db:push` / `npm run db:seed`). See [README.md](file:///d:/VII/New%20folder/README.md#local-setup-instructions) for setup steps.
+> **Database & Driver Setup Notice:** Sections covering database collections, unique indexes, and persistence endpoints assume a MongoDB Atlas replica-set cluster (M0 or higher) configured via `DATABASE_URL` and finalized Prisma client generation (`npm run db:generate` / `npm run db:push` / `npm run db:seed`). See [README.md](../README.md#local-setup-instructions) for setup steps.
 
 ---
 
@@ -32,7 +32,7 @@ flowchart LR
 
 ## 2. Database Schema & ER Diagram (MongoDB + Prisma)
 
-Defined in [prisma/schema.prisma](file:///d:/VII/New%20folder/prisma/schema.prisma) using `provider = "mongodb"`.
+Defined in [prisma/schema.prisma](../prisma/schema.prisma) using `provider = "mongodb"`.
 
 Every Prisma MongoDB model maps its primary key to `_id` via `@map("_id")`:
 - Numeric-ID catalog/state models (`Service`, `ServiceAllocationState`, `Provider`) use integer `_id` values (`1..3`, `1..8`).
@@ -219,7 +219,7 @@ Subscriptions are **never** activated directly by `POST /api/subscribe`. Instead
 
 ### 4.1 HMAC-SHA256 Signing & Constant-Time Verification
 
-Implemented in [src/lib/webhook-security.ts](file:///d:/VII/New%20folder/src/lib/webhook-security.ts) (server-only, using `process.env.WEBHOOK_SECRET`):
+Implemented in [src/lib/webhook-security.ts](../src/lib/webhook-security.ts) (server-only, using `process.env.WEBHOOK_SECRET`):
 
 1. **Raw Body Hashing**: The signature is computed over the **exact raw UTF-8 request body** (before `JSON.parse`) using HMAC-SHA256 (`crypto.createHmac("sha256", secret).update(rawBody).digest("hex")`). Incoming `x-prowider-signature` headers (`WEBHOOK_SIGNATURE_HEADER`; handlers may also accept `x-webhook-signature` as a fallback alias) accept either raw 64-character hex or `sha256=<hex>` format.
 2. **Constant-Time Comparison**: `verifyWebhookSignature(rawBody, signatureHeader)` validates the hex format, converts both expected and provided hex digests to `Buffer`s, checks equal byte length first (avoiding `RangeError`), and compares them with `crypto.timingSafeEqual(expectedBuf, providedBuf)` to prevent timing side-channel attacks.
@@ -256,7 +256,7 @@ Each `LeadAssignment` creates a corresponding `NotificationLog` document (`leadA
 
 ## 6. Real-Time SSE Event Bus
 
-Implemented in [src/lib/event-bus.ts](file:///d:/VII/New%20folder/src/lib/event-bus.ts) using a global singleton `EventEmitter` attached to `globalThis.__prowiderEmitter` (`DASHBOARD_EVENT_CHANNEL = "dashboard:event"`, max listeners `100`) so listeners survive Next.js module reloads in development.
+Implemented in [src/lib/event-bus.ts](../src/lib/event-bus.ts) using a global singleton `EventEmitter` attached to `globalThis.__prowiderEmitter` (`DASHBOARD_EVENT_CHANNEL = "dashboard:event"`, max listeners `100`) so listeners survive Next.js module reloads in development.
 
 - **Published Event Types**:
   - `lead_distributed` — A lead was allocated to 3 providers.
@@ -458,7 +458,7 @@ Verifies the HMAC-SHA256 signature header against the raw body using `WEBHOOK_SE
 
 **Headers**
 - `Content-Type: application/json`
-- `x-prowider-signature`: Hex HMAC-SHA256 digest of the raw request body (or `sha256=<hex>`), defined as `WEBHOOK_SIGNATURE_HEADER` in [src/lib/webhook-security.ts](file:///d:/VII/New%20folder/src/lib/webhook-security.ts) (route handlers may also accept `x-webhook-signature` as a fallback alias).
+- `x-prowider-signature`: Hex HMAC-SHA256 digest of the raw request body (or `sha256=<hex>`), defined as `WEBHOOK_SIGNATURE_HEADER` in [src/lib/webhook-security.ts](../src/lib/webhook-security.ts) (route handlers may also accept `x-webhook-signature` as a fallback alias).
 
 **Request Body** (`paymentWebhookSchema`)
 ```json
@@ -503,7 +503,7 @@ Verifies the HMAC-SHA256 signature header against the raw body using `WEBHOOK_SE
 
 ### 7.6 `/api/test-tools/*` — Passcode-Gated Testing & Operations APIs
 
-All `/api/test-tools/*` endpoints (except `GET`/`POST` on `/api/test-tools/auth`) require a valid `prowider_test_session` HTTP-only cookie (`24h` TTL) signed with a SHA-256 key derived from `WEBHOOK_SECRET:TEST_TOOLS_PASSCODE` ([src/lib/test-auth.ts](file:///d:/VII/New%20folder/src/lib/test-auth.ts)). Unauthenticated requests return `401 Unauthorized`.
+All `/api/test-tools/*` endpoints (except `GET`/`POST` on `/api/test-tools/auth`) require a valid `prowider_test_session` HTTP-only cookie (`24h` TTL) signed with a SHA-256 key derived from `WEBHOOK_SECRET:TEST_TOOLS_PASSCODE` ([src/lib/test-auth.ts](../src/lib/test-auth.ts)). Unauthenticated requests return `401 Unauthorized`.
 
 #### `GET | POST | DELETE /api/test-tools/auth`
 - **`GET`**: Checks cookie validity. Returns `200 OK` `{ "authenticated": true }` or `{ "authenticated": false }`.

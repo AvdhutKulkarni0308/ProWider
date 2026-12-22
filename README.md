@@ -97,7 +97,7 @@ cp .env.example .env
 > [!IMPORTANT]
 > **Database Finalization:** With `provider = "mongodb"`, Prisma uses `prisma db push` (not `prisma migrate`) to synchronize collections and unique indexes (`Lead`, `LeadAssignment`, `WebhookEvent`, `ProviderService`, `Payment`, `NotificationLog`).
 
-Generate the Prisma client, push the schema and unique indexes to MongoDB Atlas, and run [prisma/seed.ts](file:///d:/VII/New%20folder/prisma/seed.ts):
+Generate the Prisma client, push the schema and unique indexes to MongoDB Atlas, and run [prisma/seed.ts](./prisma/seed.ts):
 
 ```bash
 npm run db:generate
@@ -176,7 +176,7 @@ Render runs Next.js as a single long-lived Node.js process, keeping `globalThis.
 
 ## API Reference
 
-For full JSON request/response schemas, status codes, MongoDB ER diagram, and concurrency/security details, see [docs/ARCHITECTURE.md](file:///d:/VII/New%20folder/docs/ARCHITECTURE.md).
+For full JSON request/response schemas, status codes, MongoDB ER diagram, and concurrency/security details, see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 | Endpoint | Method | Auth | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -192,5 +192,3 @@ For full JSON request/response schemas, status codes, MongoDB ER diagram, and co
 | `/api/test-tools/provider-toggle` | `POST` | Test Session | Toggle provider `isActive` or `simulateEmailFail` flags for operational/fault testing. |
 | `/api/test-tools/retry-allocations` | `POST` | Test Session | Re-attempt distribution for leads currently in `PENDING_ALLOCATION`. |
 | `/api/test-tools/retry-notifications` | `POST` | Test Session | Re-attempt email delivery for `NotificationLog` entries in `FAILED` (or `PENDING`) state. |
-#   P r o W i d e r  
- 
