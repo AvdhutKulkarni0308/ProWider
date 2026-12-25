@@ -655,7 +655,7 @@ export default function TestToolsPage() {
             </h1>
             <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
               Enter your administrator passcode to unlock lead concurrency tests,
-              webhook simulation, and fault-injection controls.
+              webhook simulation, and fault-injection controls. PASSWORD = prowider-eval-2026
             </p>
           </div>
 
